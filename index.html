@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nhật ký &amp; Hoạt động 12A2 (2026–2027)</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <p class="badge">THPT Lê Duẩn · Tin học 12 (TX1 HK2)</p>
+      <h1>Nhật ký &amp; Hoạt động 12A2 (2026–2027)</h1>
+      <p class="subtitle">Rực rỡ nắng sân trường, rộn ràng tiếng cười và những năm tháng 12A2 không thể quên.</p>
+      <nav class="nav">
+        <a href="#quotes">Câu nói thanh xuân</a>
+        <a href="#thu-vien">Thư viện ảnh</a>
+        <a href="#video-nhac">Video &amp; Nhạc nền</a>
+        <a href="#truong">Cổng trường</a>
+        <a href="#dong-gop">Gửi kỷ niệm</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="quotes" class="quotes-grid">
+      <blockquote class="quote-card q1">
+        <p>“Thanh xuân của 12A2 là những buổi trưa nắng gắt, tiếng trống trường và nụ cười chưa kịp tắt.”</p>
+        <span>— Sổ tay 12A2</span>
+      </blockquote>
+      <blockquote class="quote-card q2">
+        <p>“Mai này lớn lên, đi qua bao nhiêu con đường, vẫn nhớ nhất góc sân trường Lê Duẩn.”</p>
+        <span>— Góc kỷ niệm</span>
+      </blockquote>
+      <blockquote class="quote-card q3">
+        <p>“Không cần hoàn hảo, chỉ cần đi cùng nhau là đủ rực rỡ.”</p>
+        <span>— Tập thể 2026–2027</span>
+      </blockquote>
+    </section>
+
+    <section id="thu-vien" class="card">
+      <h2>Thư viện ảnh 12A2</h2>
+      <p class="desc">Những khoảnh khắc tập thể cùng cô chủ nhiệm và bạn bè năm cuối cấp.</p>
+      <div class="gallery">
+        <figure>
+          <img src="media/510.jpg" alt="Tập thể 12A2 chụp ảnh ngoại khóa" loading="lazy" />
+          <figcaption>Ảnh 01 — Ngoại khóa &amp; gắn kết</figcaption>
+        </figure>
+        <figure>
+          <img src="media/511.jpg" alt="Lớp 12A2 chụp ảnh trong lớp" loading="lazy" />
+          <figcaption>Ảnh 02 — Kỷ niệm lớp học</figcaption>
+        </figure>
+        <figure>
+          <img src="media/512.jpg" alt="Lớp 12A2 tham gia hội thi văn nghệ" loading="lazy" />
+          <figcaption>Ảnh 03 — Hội thi &amp; sân khấu</figcaption>
+        </figure>
+        <figure>
+          <img src="media/513.jpg" alt="Tập thể 12A2 trang phục truyền thống" loading="lazy" />
+          <figcaption>Ảnh 04 — Khoảnh khắc đặc biệt</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="video-nhac" class="card grid-2">
+      <div>
+        <h2>Video tổng hợp</h2>
+        <video controls preload="metadata" playsinline>
+          <source src="media/video_1.mp4" type="video/mp4" />
+          Trình duyệt của bạn không hỗ trợ phát video.
+        </video>
+      </div>
+      <div>
+        <h2>Nhạc nền 12A2</h2>
+        <p class="desc">Phát file <code>media/nhac-12a2.mp3</code> (nếu chưa tải file mp3 lên thì đổi <code>src</code> tạm về <code>media/video_1.mp4</code>).</p>
+        <audio controls preload="metadata" loop>
+          <source src="media/nhac-12a2.mp3" type="audio/mpeg" />
+          Trình duyệt của bạn không hỗ trợ phát âm thanh.
+        </audio>
+        <div class="note">
+          <strong>Thành viên thực hiện:</strong><br />
+          Nguyễn Châu Thanh Tuyền · Phạm Ngọc Phương Thủy
+        </div>
+      </div>
+    </section>
+
+    <section id="truong" class="card">
+      <h2>Nhúng trang THPT Lê Duẩn (iframe)</h2>
+      <div class="frame-wrap">
+        <iframe
+          src="http://thptleduan.giaoductayninh.vn/"
+          title="Cổng thông tin THPT Lê Duẩn"
+          loading="lazy"
+        ></iframe>
+      </div>
+      <p class="small">Nếu trình duyệt chặn nhúng HTTP, mở trực tiếp tại: <a href="http://thptleduan.giaoductayninh.vn/" target="_blank" rel="noopener">thptleduan.giaoductayninh.vn</a></p>
+    </section>
+
+    <section id="dong-gop" class="card">
+      <h2>Gửi lời nhắn / Kỷ niệm 12A2</h2>
+      <form id="memoryForm" class="form">
+        <label>
+          Họ và tên
+          <input type="text" name="name" required placeholder="Nhập tên của bạn" />
+        </label>
+        <label>
+          Lời nhắn cho lớp
+          <textarea name="message" rows="3" required placeholder="Viết vài dòng kỷ niệm..."></textarea>
+        </label>
+        <button type="submit">Lưu lời nhắn (xem thử)</button>
+        <p id="formStatus" class="status" role="status"></p>
+      </form>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      Nhật ký &amp; Hoạt động 12A2 (2026–2027) · Trường THPT Lê Duẩn
+    </div>
+  </footer>
+
+  <script>
+    const form = document.getElementById("memoryForm");
+    const status = document.getElementById("formStatus");
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const data = new FormData(form);
+      status.textContent = `Đã ghi nhận lời nhắn từ ${data.get("name")} (bản tĩnh GitHub Pages chưa lưu máy chủ).`;
+      form.reset();
+    });
+  </script>
+</body>
+</html>
