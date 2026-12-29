@@ -118,15 +118,30 @@
     </div>
   </footer>
 
-  <script>
-    const form = document.getElementById("memoryForm");
-    const status = document.getElementById("formStatus");
-    form.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const data = new FormData(form);
-      status.textContent = `Đã ghi nhận lời nhắn từ ${data.get("name")} (bản tĩnh GitHub Pages chưa lưu máy chủ).`;
-      form.reset();
-    });
-  </script>
+<script>
+  const form = document.getElementById("memoryForm");
+  const status = document.getElementById("formStatus");
+  const KEY = "memories_12a2";
+  const list = document.createElement("ul");
+  list.id = "memoryList";
+  form.after(list);
+
+  function render() {
+    const items = JSON.parse(localStorage.getItem(KEY) || "[]");
+    list.innerHTML = items.map(x => `<li><strong>${x.name}:</strong> ${x.message}</li>`).join("");
+  }
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const data = new FormData(form);
+    const items = JSON.parse(localStorage.getItem(KEY) || "[]");
+    items.unshift({ name: data.get("name"), message: data.get("message") });
+    localStorage.setItem(KEY, JSON.stringify(items));
+    status.textContent = "Đã lưu trên trình duyệt này.";
+    form.reset();
+    render();
+  });
+  render();
+</script>
 </body>
 </html>
