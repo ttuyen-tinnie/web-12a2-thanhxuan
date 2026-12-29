@@ -128,7 +128,19 @@
 
   function render() {
     const items = JSON.parse(localStorage.getItem(KEY) || "[]");
-    list.innerHTML = items.map(x => `<li><strong>${x.name}:</strong> ${x.message}</li>`).join("");
+    list.innerHTML = items.map((x, i) => `
+      <li>
+        <strong>${x.name}:</strong> ${x.message}
+        <button type="button" onclick="xoaLoiNhan(${i})" style="padding:2px 8px;margin-left:6px;font-size:12px;">Xóa</button>
+      </li>
+    `).join("");
+  }
+
+  function xoaLoiNhan(index) {
+    const items = JSON.parse(localStorage.getItem(KEY) || "[]");
+    items.splice(index, 1);
+    localStorage.setItem(KEY, JSON.stringify(items));
+    render();
   }
 
   form.addEventListener("submit", (e) => {
