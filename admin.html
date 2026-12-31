@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quản trị (Admin) · Nhật ký 12A2</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .admin-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .stat-box {
+      background: linear-gradient(135deg, #fdf2f8, #eff6ff);
+      border: 1.5px solid #e9d5ff;
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+    }
+    .stat-box .num {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--violet);
+    }
+    .stat-box .lbl {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .admin-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .admin-toolbar input {
+      flex: 1;
+      min-width: 200px;
+    }
+    .btn-danger {
+      background: #ef4444;
+      color: #fff;
+      border: 0;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-secondary {
+      background: #64748b;
+      color: #fff;
+      border: 0;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .admin-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+    }
+    .admin-table th, .admin-table td {
+      text-align: left;
+      padding: 12px 10px;
+      border-bottom: 1px solid #fde68a;
+      vertical-align: top;
+    }
+    .admin-table th {
+      color: var(--violet);
+      font-size: 0.9rem;
+      background: #fffbeb;
+    }
+    .hidden { display: none !important; }
+    .login-card {
+      max-width: 420px;
+      margin: 40px auto;
+    }
+    .error-msg {
+      color: #ef4444;
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin: 6px 0 0;
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <p class="badge">THPT Lê Duẩn · Khu vực Quản trị</p>
+      <h1>Trang Quản Lý Lưu Bút 12A2</h1>
+      <p class="subtitle">Duyệt, tìm kiếm và xóa các lời nhắn kỷ niệm đã lưu trên trình duyệt.</p>
+      <nav class="nav">
+        <a href="index.html">← Quay lại trang chính</a>
+        <a href="#" id="btnLogout" class="hidden">Đăng xuất</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="loginSection" class="card login-card">
+      <h2>Đăng nhập Admin</h2>
+      <p class="desc">Nhập mật khẩu quản trị do nhóm bạn thiết lập.</p>
+      <form id="loginForm" class="form">
+        <label>
+          Mật khẩu
+          <input type="password" id="adminPass" required placeholder="Nhập mật khẩu..." autocomplete="current-password" />
+        </label>
+        <button type="submit">Vào trang quản trị</button>
+        <p id="loginError" class="error-msg"></p>
+      </form>
+      <div class="note">
+        <strong>Lưu ý:</strong> Vì GitHub Pages là web tĩnh, cơ chế khóa này chỉ giúp che giao diện quản trị trên trình duyệt (không thay thế bảo mật máy chủ).
+      </div>
+    </section>
+
+    <section id="adminPanel" class="card hidden">
+      <h2>Danh sách lời nhắn 12A2</h2>
+      <div class="admin-stats">
+        <div class="stat-box">
+          <div class="num" id="totalCount">0</div>
+          <div class="lbl">Tổng số lời nhắn</div>
+        </div>
+        <div class="stat-box">
+          <div class="num" id="filteredCount">0</div>
+          <div class="lbl">Đang hiển thị</div>
+        </div>
+      </div>
+
+      <div class="admin-toolbar">
+        <input type="text" id="searchInput" placeholder="Tìm theo tên hoặc nội dung lời nhắn..." />
+        <button type="button" id="btnAddSample" class="btn-secondary">Thêm mẫu thử</button>
+        <button type="button" id="btnClearAll" class="btn-danger">Xóa tất cả</button>
+      </div>
+
+      <div style="overflow-x:auto;">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th style="width:60px;">STT</th>
+              <th style="width:180px;">Họ và tên</th>
+              <th>Lời nhắn</th>
+              <th style="width:90px;">Hành động</th>
+            </tr>
+          </thead>
+          <tbody id="adminTableBody"></tbody>
+        </table>
+      </div>
+      <p id="emptyMsg" class="desc" style="margin-top:14px; text-align:center;"></p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      Trang quản trị · Nhật ký &amp; Hoạt động 12A2 (2026–2027) · Trường THPT Lê Duẩn
+    </div>
+  </footer>
+
+  <script>
+    const KEY = "memories_12a2";
+    const PASS_HASH_KEY = "admin_12a2_pass_hash";
+
+    const loginSection = document.getElementById("loginSection");
+    const adminPanel = document.getElementById("adminPanel");
+    const loginForm = document.getElementById("loginForm");
+    const adminPassInput = document.getElementById("adminPass");
+    const loginError = document.getElementById("loginError");
+    const btnLogout = document.getElementById("btnLogout");
+
+    const totalCount = document.getElementById("totalCount");
+    const filteredCount = document.getElementById("filteredCount");
+    const searchInput = document.getElementById("searchInput");
+    const tableBody = document.getElementById("adminTableBody");
+    const emptyMsg = document.getElementById("emptyMsg");
+
+    async function sha256Hex(text) {
+      const data = new TextEncoder().encode(text);
+      const buf = await crypto.subtle.digest("SHA-256", data);
+      return Array.from(new Uint8Array(buf))
+        .map((b) => b.toString(16).padStart(2, "0"))
+        .join("");
+    }
+
+    function getItems() {
+      return JSON.parse(localStorage.getItem(KEY) || "[]");
+    }
+
+    function saveItems(items) {
+      localStorage.setItem(KEY, JSON.stringify(items));
+    }
+
+    function renderAdmin() {
+      const items = getItems();
+      const q = searchInput.value.trim().toLowerCase();
+
+      const mapped = items.map((x, idx) => ({ ...x, idx }));
+      const filtered = q
+        ? mapped.filter(
+            (x) =>
+              (x.name || "").toLowerCase().includes(q) ||
+              (x.message || "").toLowerCase().includes(q)
+          )
+        : mapped;
+
+      totalCount.textContent = items.length;
+      filteredCount.textContent = filtered.length;
+
+      if (filtered.length === 0) {
+        tableBody.innerHTML = "";
+        emptyMsg.textContent = q
+          ? "Không tìm thấy lời nhắn nào khớp từ khóa."
+          : "Chưa có lời nhắn nào được lưu trên trình duyệt này.";
+        return;
+      }
+
+      emptyMsg.textContent = "";
+      tableBody.innerHTML = filtered
+        .map(
+          (x, i) => `
+          <tr>
+            <td>${i + 1}</td>
+            <td><strong>${escapeHtml(x.name)}</strong></td>
+            <td>${escapeHtml(x.message)}</td>
+            <td>
+              <button type="button" class="btn-del" onclick="deleteOne(${x.idx})">Xóa</button>
+            </td>
+          </tr>
+        `
+        )
+        .join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function deleteOne(index) {
+      if (!confirm("Bạn có chắc muốn xóa lời nhắn này không?")) return;
+      const items = getItems();
+      items.splice(index, 1);
+      saveItems(items);
+      renderAdmin();
+    }
+
+    document.getElementById("btnClearAll").addEventListener("click", () => {
+      const items = getItems();
+      if (items.length === 0) return;
+      if (!confirm("Xóa TOÀN BỘ lời nhắn lưu trên trình duyệt này?")) return;
+      saveItems([]);
+      renderAdmin();
+    });
+
+    document.getElementById("btnAddSample").addEventListener("click", () => {
+      const items = getItems();
+      items.unshift({
+        name: "Thanh Tuyền",
+        message: "Chúc tập thể 12A2 luôn rực rỡ và đỗ nguyện vọng 1!",
+      });
+      saveItems(items);
+      renderAdmin();
+    });
+
+    searchInput.addEventListener("input", renderAdmin);
+
+    function setLoggedIn(isIn) {
+      if (isIn) {
+        loginSection.classList.add("hidden");
+        adminPanel.classList.remove("hidden");
+        btnLogout.classList.remove("hidden");
+        renderAdmin();
+      } else {
+        loginSection.classList.remove("hidden");
+        adminPanel.classList.add("hidden");
+        btnLogout.classList.add("hidden");
+      }
+    }
+
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const entered = adminPassInput.value;
+      const enteredHash = await sha256Hex(entered);
+      const savedHash = localStorage.getItem(PASS_HASH_KEY);
+
+      if (!savedHash) {
+        localStorage.setItem(PASS_HASH_KEY, enteredHash);
+        loginError.textContent = "";
+        sessionStorage.setItem("admin_12a2_auth", "1");
+        adminPassInput.value = "";
+        setLoggedIn(true);
+        return;
+      }
+
+      if (enteredHash === savedHash) {
+        loginError.textContent = "";
+        sessionStorage.setItem("admin_12a2_auth", "1");
+        adminPassInput.value = "";
+        setLoggedIn(true);
+      } else {
+        loginError.textContent = "Mật khẩu chưa đúng. Thử lại nhé!";
+      }
+    });
+
+    btnLogout.addEventListener("click", (e) => {
+      e.preventDefault();
+      sessionStorage.removeItem("admin_12a2_auth");
+      setLoggedIn(false);
+    });
+
+    if (sessionStorage.getItem("admin_12a2_auth") === "1") {
+      setLoggedIn(true);
+    }
+  </script>
+</body>
+</html>
